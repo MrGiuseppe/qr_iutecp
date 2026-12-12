@@ -1,9 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="QR IUTECP — Sistema de Control de Asistencia Universitaria" width="100%">
-</p>
-
-<p align="center">
-  <strong>Aplicación web progresiva (PWA) para el registro, gestión y auditoría de asistencia universitaria mediante códigos QR dinámicos rotativos en el IUTECP.</strong>
+  <img src="docs/assets/banner.png" alt="QR IUTECP — Sistema de Control de Asistencia Universitaria" width="100%">
 </p>
 
 <p align="center">
@@ -18,25 +14,65 @@
 
 ## Vistas del sistema
 
+### Portal de Administración
+
 <table>
   <tr>
     <td width="50%" valign="top">
       <img src="docs/screenshots/1panel_principal.png" alt="Panel principal administrativo QR IUTECP">
-      <p align="center"><sub>Administración: dashboard semanal y alertas de inasistencia</sub></p>
+      <p align="center"><sub>Dashboard semanal y alertas de inasistencia</sub></p>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/screenshots/profegenerar_qr.png" alt="Generación de QR dinámico por el docente">
-      <p align="center"><sub>Profesor: generador de QR rotativo con contador en vivo</sub></p>
+      <img src="docs/screenshots/2gestion_de_entidades.png" alt="Gestión de usuarios, materias e inscripciones">
+      <p align="center"><sub>Gestión de entidades y carga masiva CSV</sub></p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/screenshots/alumnoinicio.png" alt="Portal del estudiante QR IUTECP">
-      <p align="center"><sub>Estudiante: materias inscritas, racha y puntualidad</sub></p>
+      <img src="docs/screenshots/3reportes_y_datos.png" alt="Reportes de asistencia y métricas de riesgo">
+      <p align="center"><sub>Reportes y seguimiento de riesgo académico</sub></p>
     </td>
     <td width="50%" valign="top">
+      <img src="docs/screenshots/4seguridad_y_accesos.png" alt="Auditoría de seguridad y respaldos">
+      <p align="center"><sub>Seguridad, bitácora de auditoría y respaldos</sub></p>
+    </td>
+  </tr>
+</table>
+
+### Portal del Profesor
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="docs/screenshots/profegenerar_qr.png" alt="Generación de QR dinámico por el docente">
+      <p align="center"><sub>Generador de QR rotativo (15s)</sub></p>
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/screenshots/profeasistencias.png" alt="Listado de asistencias y justificaciones del docente">
+      <p align="center"><sub>Asistencias y justificación auditada</sub></p>
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/screenshots/profeajustes.png" alt="Ajustes del docente">
+      <p align="center"><sub>Ajustes de sesión y perfil</sub></p>
+    </td>
+  </tr>
+</table>
+
+### Portal del Estudiante
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="docs/screenshots/alumnoinicio.png" alt="Portal del estudiante QR IUTECP">
+      <p align="center"><sub>Inicio: materias, racha y puntualidad</sub></p>
+    </td>
+    <td width="33%" valign="top">
       <img src="docs/screenshots/alumnoescaneo.png" alt="Escáner QR con cámara en el navegador">
-      <p align="center"><sub>Estudiante: escáner QR en navegador vía jsQR</sub></p>
+      <p align="center"><sub>Escáner QR en navegador (jsQR)</sub></p>
+    </td>
+    <td width="33%" valign="top">
+      <img src="docs/screenshots/alumnohistorial.png" alt="Historial de 12 semanas del estudiante">
+      <p align="center"><sub>Historial de 12 semanas</sub></p>
     </td>
   </tr>
 </table>
@@ -127,5 +163,5 @@ Consulta [INSTALLATION.md](INSTALLATION.md) para el detalle de red, `dnsmasq`, r
 ## Identidad visual
 
 <p align="center">
-  <img src="docs/assets/palette.svg" alt="Paleta institucional y semántica de QR IUTECP" width="100%">
+  <img src="docs/assets/palette.png" alt="Paleta institucional y semántica de QR IUTECP" width="100%">
 </p>
