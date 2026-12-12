@@ -1,157 +1,131 @@
-# Sistema de Control de Asistencia QR - IUTECP
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="QR IUTECP — Sistema de Control de Asistencia Universitaria" width="100%">
+</p>
 
-Sistema web universitario para el registro y gestión de asistencia estudiantil mediante códigos QR dinámicos, desarrollado para el **Instituto Universitario de Tecnología Elías Calixto Pompa (IUTECP)**.
+<p align="center">
+  <strong>Aplicación web progresiva (PWA) para el registro, gestión y auditoría de asistencia universitaria mediante códigos QR dinámicos rotativos en el IUTECP.</strong>
+</p>
+
+<p align="center">
+  <a href="#vistas-del-sistema">Vistas</a> ·
+  <a href="#portales-y-motor-antifraude">Portales</a> ·
+  <a href="#desarrollo-local-ddev">Desarrollo local</a> ·
+  <a href="#despliegue-en-producción">Producción</a> ·
+  <a href="#identidad-visual">Identidad visual</a>
+</p>
 
 ---
 
-## 📌 Ramas del Repositorio
+## Vistas del sistema
 
-* **`main`**: Rama estable de producción y demostración.
-* **`dev`**: Rama de desarrollo activo e integración de features.
-* **`feature/<nombre>`**: Ramas temporales de trabajo creadas por los desarrolladores a partir de `dev`.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/1panel_principal.png" alt="Panel principal administrativo QR IUTECP">
+      <p align="center"><sub>Administración: dashboard semanal y alertas de inasistencia</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/profegenerar_qr.png" alt="Generación de QR dinámico por el docente">
+      <p align="center"><sub>Profesor: generador de QR rotativo con contador en vivo</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/alumnoinicio.png" alt="Portal del estudiante QR IUTECP">
+      <p align="center"><sub>Estudiante: materias inscritas, racha y puntualidad</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/alumnoescaneo.png" alt="Escáner QR con cámara en el navegador">
+      <p align="center"><sub>Estudiante: escáner QR en navegador vía jsQR</sub></p>
+    </td>
+  </tr>
+</table>
 
----
+## Portales y motor antifraude
 
-## 🚀 Arquitectura del Proyecto (PDS Skeleton)
+El sistema opera sobre un calendario académico de **12 semanas** (`America/Caracas`, UTC-4) con tokens QR firmados con **HMAC** que rotan cada **15 segundos** (`QR_ROTATION_SECONDS`) para evitar el reenvío de capturas. Al cerrar cada sesión, un barrido transaccional marca automáticamente como ausentes a los inscritos sin registro.
 
-El proyecto sigue el estándar de diseño **PDS Skeleton** con una carpeta pública raíz (`public/`) aislada del código privado para máxima seguridad institucional:
+| Portal | Ruta | Capacidades principales |
+| :--- | :--- | :--- |
+| **Estudiante** | `/estudiante/` | Escáner QR con cámara (`jsQR` + `getUserMedia`), resumen de materias, racha y puntualidad, desglose de 12 semanas y cambio obligatorio de contraseña en primer ingreso. |
+| **Profesor** | `/profesor/` | Emisión de QR dinámico (`phpqrcode`), ventanas de tolerancia/expiración (`hora_inicio`, `hora_tolerancia`, `hora_expiracion`), contador de escaneos en vivo, cierre de sesión y justificación manual auditada. |
+| **Administración** | `/admin/` | Dashboard semanal de asistencia vs. inasistencia, alertas de riesgo (**≥25 % preventivo**, **≥30 % crítico**), carga masiva CSV/Terna.net, CRUD de usuarios/materias, actas de retiro (`actas.php`), respaldos de BD y bitácora de auditoría (`seguridad.php`). |
+
+## Stack y estructura
+
+- **Backend:** PHP nativo (**8.4** en DDEV / **8.2-FPM-alpine** en Docker de producción) con PDO (`pdo_mysql`, `gd`, `mbstring`, `zip`, `opcache`), MariaDB 11.8 y Nginx.
+- **Frontend:** HTML5, CSS3 y JS vanilla (sin frameworks pesados para equipos móviles de gama baja), `jsQR`, `phpqrcode`, tour guiado (`tour.js`) y PWA (`manifest.php`, `sw.js`).
 
 ```text
 qr_iutecp/
-├── bin/                          # Scripts de terminal y mantenimiento (CLI)
-│   ├── migrate.php               # Ejecutor de migraciones DDL/SQL
-│   ├── seed.php                  # Sembrador de datos de prueba institucional
-│   └── setup_network.sh          # Configuración de IP estática/DHCP en Debian/Ubuntu
-├── database/                     # Versionado de la base de datos
-│   ├── migrations/               # Scripts SQL de esquema (001_initial_schema.sql)
-│   └── seeds/                    # Datos iniciales y cuatrimestres
-├── docs/                         # Documentación técnica y capturas
-│   └── screenshots/
-├── includes/                     # LÓGICA PRIVADA (Aislada fuera de la web)
-│   ├── .htaccess                 # Bloqueo total directo (Require all denied)
-│   ├── config.php                # Conexión PDO a MariaDB
-│   ├── session.php               # Manejo de sesiones seguras
-│   ├── functions.php             # Funciones auxiliares y formateo
-│   ├── academico.php             # Lógica de cálculo de asistencias y periodos
-│   └── phpqrcode/                # Librería de generación de códigos QR
-├── public/                       # DOCUMENT ROOT ÚNICO (Servidor Web)
-│   ├── assets/                   # Recursos estáticos (CSS, JS, imágenes, iconos)
-│   │   ├── css/style.css
-│   │   ├── img/
-│   │   ├── icons/
-│   │   └── js/jsqr.js
-│   ├── admin/                    # Panel administrativo institucional
-│   ├── estudiante/               # Portal del estudiante (asistencias, cámara QR)
-│   ├── profesor/                 # Portal del profesor (generador de QR dinámicos)
-│   ├── seed/                     # Importador de CSVs de prueba
-│   ├── index.php                 # Página de inicio / Login institucional
-│   ├── login.php                 # Procesamiento de autenticación
-│   ├── logout.php                # Cierre de sesión seguro
-│   ├── cambio_password.php       # Cambio obligatorio de clave
-│   ├── manifest.php              # Manifiesto PWA dinámico
-│   ├── sw.js                     # Service Worker PWA
-│   ├── favicon.ico
-│   └── .htaccess                 # Directivas web y reescritura
-├── CHANGELOG.md                  # Historial de cambios siguiendo SemVer
-├── CONTRIBUTING.md               # Guía Scrum y flujo de trabajo en equipo
-└── README.md
+├── bin/               # migrate.php, seed.php, mode-dev.sh, mode-demo.sh
+├── database/          # Esquema base y migraciones SQL
+├── deploy/            # Dockerfiles, Nginx, Cloudflare Tunnel y scripts LAN offline
+├── docs/              # Documentación, capturas y assets
+├── includes/          # Sesión, PDO, helpers QR/HMAC, PWA head y utilidades
+└── public/            # Document root: admin/, profesor/, estudiante/, assets/
 ```
 
----
+## Desarrollo local (DDEV)
 
-## 👥 Usuarios de Prueba y Credenciales
+Requiere [Docker](https://docs.docker.com/) y [DDEV](https://ddev.readthedocs.io/).
 
-Todos los usuarios tienen la contraseña predeterminada: **`12344321`**
-
-### 1. Administrador
-* **Usuario / Cédula:** `admin`
-* **Ruta:** `/admin/index.php`
-
-### 2. Estudiante de Demostración
-* **Nombre:** Fernando Rodríguez Rada
-* **Cédula:** `31853086` *(o `31.853.086` / `V31853086`)*
-* **Carrera:** Informática (TSU)
-* **Semestre:** 5to Cuatrimestre (Sección 1D1, Sede Guatire)
-* **Ruta:** `/estudiante/index.php`
-
-### 3. Profesores del 5to Cuatrimestre (Horario Oficial)
-* **Rosangela Fernandez:** Cédula `11486263` *(Planificación de Proyecto - PPR1543)*
-* **José Goncalvez:** Cédula `21134176` *(Inteligencia de Negocio - INE1532)*
-* **Yajes Fuenmayor:** Cédula `21134177` *(Informática y Ética - ETI1522)*
-* **Jose Angel Ed:** Cédula `4273815` *(Procesamiento Datos - PDA1542)*
-* **José Chacón:** Cédula `18403975` *(Programación IV - PRO1554)*
-* **Jhanan Ojeda:** Cédula `15564116` *(Investigación de Operaciones - IOP1543)*
-* **Pedro Yanez:** Cédula `25327679` *(Redes II - RED1532)*
-* **José Mejias:** Cédula `4273816` *(Auditoría de Sistemas Computarizado - ASC1532)*
-
----
-
-## 💻 Entorno de Desarrollo Local (DDEV)
-
-El proyecto utiliza **DDEV** (PHP 8.2 + MariaDB 11.8 + Nginx).
-
-### Puesta en marcha rápida:
 ```bash
-# 1. Iniciar los contenedores del entorno local
+git clone https://github.com/fernandorodriguezrada/qr_iutecp.git
+cd qr_iutecp
+git checkout dev
 ddev start
-
-# 2. Ejecutar las migraciones de la base de datos
 ddev exec php bin/migrate.php
-
-# 3. (Opcional) Cargar datos de prueba del 5to cuatrimestre
 ddev exec php bin/seed.php
 ```
 
-### URLs Locales:
-* **Con HTTPS (Certificado de confianza para cámara y PWA):** `https://qr-iutecp.ddev.site`
-* **Localhost:** `http://localhost:8080`
-* **Gestor de BD (Adminer):** `https://qr-iutecp.ddev.site:9101`
+- **Aplicación (HTTPS):** `https://qr-iutecp.ddev.site` (HTTP: `http://localhost:8080`)
+- **Adminer (BD):** `https://qr-iutecp.ddev.site:9101`
 
-### Comandos rápidos de alternancia de entorno:
+### Modos de ejecución rápidos
+
 ```bash
-./bin/mode-dev.sh            # Apaga demo/túneles e inicia DDEV local
-./bin/mode-demo.sh           # Apaga DDEV, levanta producción local + Cloudflare Quick Tunnel HTTPS temporal
-./bin/mode-demo.sh --local   # Igual que mode-demo pero solo en red local/hotspot (sin túnel)
-ddev status                  # Ver estado de los servicios DDEV
-ddev mysql                   # Conectar a la base de datos por terminal
-ddev stop                    # Detener contenedores DDEV
+./bin/mode-dev.sh            # Entorno de desarrollo (DDEV)
+./bin/mode-demo.sh           # Demo pública vía Cloudflare Tunnel
+./bin/mode-demo.sh --local   # Demo local en http://localhost:8080
 ```
 
----
+### Credenciales de prueba (seed)
 
-## 🌐 Despliegue en Producción Web (Cloudflare Tunnel + Dominio Propio)
+| Rol | Usuario / Cédula | Contraseña |
+| :--- | :--- | :--- |
+| **Administrador** | `admin` | `admin123` |
+| **Estudiante demo** | `30000001` | `123456` |
+| **Profesores (5.º semestre)** | `prof_ingles` · `prof_estructura` · `prof_sistemas` · `prof_telematica` · `prof_investigacion` · `prof_proyecto` | `profe123` |
 
-Para alojar el sistema en una PC encendida en el IUTECP con el dominio oficial de la universidad **sin abrir puertos en el router y con costo de hosting $0**:
+## Despliegue en producción
 
-1. En **Cloudflare Zero Trust → Networks → Tunnels**, crea un túnel y configura el *Public Hostname* de tu dominio apuntando al servicio interno **`http://web:80`**.
-2. Crea el archivo de secretos a partir de la plantilla:
-   ```bash
-   cp .env.web.example .env.web
-   # Edita .env.web con contraseñas fuertes de BD y tu CLOUDFLARE_TUNNEL_TOKEN
-   ```
-3. Levanta la pila web (MariaDB 11.8 + PHP-FPM + Nginx endurecido + `cloudflared`):
-   ```bash
-   ./deploy/setup_web_tunnel.sh
-   ```
+### Opción A: Web con HTTPS vía Cloudflare Tunnel (recomendado)
 
-> **Seguridad web activa:** HTTPS automático vía Cloudflare, rotación anti-suplantación del código QR cada 15 segundos (`QR_ROTATION_SECONDS`), límite de intentos en login y escaneo, bloqueo de `/seed/` y auditoría con IP real (`CF-Connecting-IP`).
-
----
-
-## 🏛️ Despliegue Alternativo en Red Local (Sin Internet)
-
-Para desplegar el sistema en un servidor o PC institucional conectado a la red local del instituto **sin depender de internet externo ni de DDEV**:
-
-### Puesta en marcha en un solo paso:
 ```bash
+cp .env.web.example .env.web
+# Completa DB_NAME, DB_USER, DB_PASS, DB_ROOT_PASSWORD, CLOUDFLARE_TUNNEL_TOKEN y QR_ROTATION_SECONDS
+chmod +x deploy/setup_web_tunnel.sh
+./deploy/setup_web_tunnel.sh
+```
+
+### Opción B: Red local institucional (LAN offline)
+
+```bash
+chmod +x deploy/setup_production.sh
 ./deploy/setup_production.sh
 ```
 
-El script se encarga automáticamente de:
-1. Detectar la IP del servidor en la red local del IUTECP.
-2. Sincronizar automáticamente la IP con el dominio **`https://asistencias-iutecp.duckdns.org`**.
-3. Configurar la resolución local institucional para **`https://asistencias.iutecp.edu.ve`**.
-4. Activar la difusión mDNS (`https://asistencias.local`) como respaldo para dispositivos móviles en la red local.
-5. Configurar los certificados SSL para que la cámara y el escáner QR funcionen bajo HTTPS seguro.
-6. Levantar la pila de producción Docker (Nginx en puertos 80/443 + PHP 8.2-FPM + MariaDB 11.8).
-7. Inicializar la base de datos con su esquema institucional limpio (`001_initial_schema.sql`) y la cuenta de administrador lista (`admin` / `12344321`).
+Consulta [INSTALLATION.md](INSTALLATION.md) para el detalle de red, `dnsmasq`, respaldos y operación.
+
+## Flujo de ramas
+
+- `main`: rama de producción estable.
+- `dev`: rama de integración y pruebas.
+- `feature/*`: funcionalidades nuevas antes de integrarse a `dev`.
+
+## Identidad visual
+
+<p align="center">
+  <img src="docs/assets/palette.svg" alt="Paleta institucional y semántica de QR IUTECP" width="100%">
+</p>
