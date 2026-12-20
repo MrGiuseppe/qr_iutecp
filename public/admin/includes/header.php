@@ -34,6 +34,7 @@ try {
 
 $pagina_actual = basename($_SERVER['PHP_SELF']);
 $es_gestion = in_array($pagina_actual, ['usuarios.php', 'usuarios_lista.php', 'cursos_lista.php'], true);
+$es_data_maestra = ($pagina_actual === 'data_maestra.php');
 ?>
 <!doctype html>
 <html lang="es">
@@ -80,6 +81,12 @@ $es_gestion = in_array($pagina_actual, ['usuarios.php', 'usuarios_lista.php', 'c
                 <a href="/admin/cargar_inscripciones.php">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                     <span>Período e Inscripciones</span>
+                </a>
+            </li>
+            <li class="<?= $es_data_maestra ? 'active' : '' ?>">
+                <a href="/admin/data_maestra.php">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="22"/><line x1="15" y1="10" x2="15" y2="22"/></svg>
+                    <span>Data Maestra</span>
                 </a>
             </li>
             <li class="<?= $pagina_actual === 'seguridad.php' ? 'active' : '' ?>">
